@@ -1,0 +1,189 @@
+erDiagram
+    USERS ||--o{ USER_ROLES : "has"
+    ROLES ||--o{ USER_ROLES : "assigned to"
+    USERS ||--o{ REFRESH_TOKENS : "owns"
+    USERS ||--o{ RESUMES : "uploads"
+    RESUMES ||--o{ RESUME_SKILLS : "yields"
+    USERS ||--o{ INTERVIEW_SESSIONS : "starts"
+    RESUMES ||--o{ INTERVIEW_SESSIONS : "basis for"
+    INTERVIEW_SESSIONS ||--o{ INTERVIEW_QUESTIONS : "includes"
+    INTERVIEW_QUESTIONS ||--o| ANSWERS : "answered by"
+    USERS ||--o{ ANSWERS : "submits"
+    ANSWERS ||--o| ANSWER_EVALUATIONS : "evaluated by"
+    USERS ||--|| CANDIDATE_ANALYTICS : "summarized by"
+    USERS ||--o{ TOPIC_PERFORMANCE : "tracked by"
+    USERS ||--o{ LEARNING_ROADMAPS : "owns"
+    INTERVIEW_SESSIONS ||--o| LEARNING_ROADMAPS : "generated from"
+    LEARNING_ROADMAPS ||--o{ ROADMAP_ITEMS : "contains"
+    ROADMAP_ITEMS ||--o{ ROADMAP_RESOURCES : "suggests"
+    USERS ||--o{ AUDIT_LOGS : "generates"
+
+    USERS {
+        bigint id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        boolean enabled
+        boolean account_non_locked
+        timestamptz created_at
+        timestamptz updated_at
+        varchar created_by
+        varchar updated_by
+        bigint version
+    }
+
+    ROLES {
+        bigint id PK
+        varchar name UK "ROLE_USER / ROLE_ADMIN"
+        varchar description
+    }
+
+    USER_ROLES {
+        bigint user_id PK,FK
+        bigint role_id PK,FK
+    }
+
+    REFRESH_TOKENS {
+        bigint id PK
+        bigint user_id FK
+        varchar token UK "opaque UUID"
+        timestamptz expires_at
+        boolean revoked
+        timestamptz created_at
+    }
+
+    RESUMES {
+        bigint id PK
+        bigint user_id FK
+        varchar file_name
+        varchar storage_key "path or object key"
+        varchar content_type
+        bigint size_bytes
+        text extracted_text
+        varchar status "UPLOADED/PARSED/ANALYZED/FAILED"
+        smallint years_experience
+        timestamptz uploaded_at
+        timestamptz updated_at
+    }
+
+    RESUME_SKILLS {
+        bigint id PK
+        bigint resume_id FK
+        varchar skill_name
+        varchar category "LANGUAGE/FRAMEWORK/TOOL/SOFT"
+        varchar proficiency "BEGINNER/INTERMEDIATE/ADVANCED"
+        numeric confidence_score "0..1 from AI"
+    }
+
+    INTERVIEW_SESSIONS {
+        bigint id PK
+        bigint user_id FK
+        bigint resume_id FK
+        varchar title
+        varchar target_role
+        varchar experience_level "JUNIOR/MID/SENIOR"
+        varchar difficulty "EASY/MEDIUM/HARD/MIXED"
+        varchar status "CREATED/IN_PROGRESS/COMPLETED/ABANDONED"
+        int total_questions
+        numeric overall_score "0..10"
+        timestamptz started_at
+        timestamptz completed_at
+        timestamptz created_at
+    }
+
+    INTERVIEW_QUESTIONS {
+        bigint id PK
+        bigint session_id FK
+        int sequence_no
+        text question_text
+        varchar topic
+        varchar difficulty "EASY/MEDIUM/HARD"
+        text reference_answer
+        text keywords "comma separated"
+    }
+
+    ANSWERS {
+        bigint id PK
+        bigint question_id FK,UK
+        bigint user_id FK
+        text answer_text
+        int time_taken_seconds
+        timestamptz submitted_at
+    }
+
+    ANSWER_EVALUATIONS {
+        bigint id PK
+        bigint answer_id FK,UK
+        numeric score "1..10"
+        numeric technical_score
+        numeric communication_score
+        numeric problem_solving_score
+        text strengths
+        text weaknesses
+        text suggestions
+        varchar model_used
+        timestamptz evaluated_at
+    }
+
+    CANDIDATE_ANALYTICS {
+        bigint id PK
+        bigint user_id FK,UK
+        numeric overall_score
+        numeric technical_score
+        numeric communication_score
+        numeric problem_solving_score
+        int total_sessions
+        int total_questions_answered
+        timestamptz last_calculated_at
+    }
+
+    TOPIC_PERFORMANCE {
+        bigint id PK
+        bigint user_id FK
+        varchar topic
+        int attempts
+        numeric avg_score
+        numeric best_score
+        timestamptz last_attempt_at
+    }
+
+    LEARNING_ROADMAPS {
+        bigint id PK
+        bigint user_id FK
+        bigint source_session_id FK
+        varchar title
+        varchar status "ACTIVE/COMPLETED/ARCHIVED"
+        numeric completion_percent
+        timestamptz created_at
+    }
+
+    ROADMAP_ITEMS {
+        bigint id PK
+        bigint roadmap_id FK
+        varchar topic
+        int priority "1=highest"
+        text description
+        varchar status "TODO/IN_PROGRESS/DONE"
+        int sequence_no
+    }
+
+    ROADMAP_RESOURCES {
+        bigint id PK
+        bigint roadmap_item_id FK
+        varchar title
+        varchar url
+        varchar type "ARTICLE/VIDEO/COURSE/DOC"
+        varchar provider
+        boolean completed
+    }
+
+    AUDIT_LOGS {
+        bigint id PK
+        varchar actor_email
+        varchar action
+        varchar entity_type
+        varchar entity_id
+        text details
+        varchar ip_address
+        timestamptz created_at
+    }

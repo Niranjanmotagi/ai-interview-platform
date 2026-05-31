@@ -1,0 +1,11 @@
+# Profile used inside docker-compose. All connection details are injected as
+# environment variables by the compose file; this file just tunes runtime behaviour.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+logging:
+  level:
+    com.aimock.interview: INFO
