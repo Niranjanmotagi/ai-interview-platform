@@ -89,15 +89,35 @@ Upload flow (`POST /api/v1/resumes`, multipart `file`):
 All resume endpoints are user-scoped — a user only sees their own resumes,
 enforced in the service through `findByIdAndUserId`.
 
+## Interview & evaluation (Phases 3–4)
+
+The full AI mock-interview loop, all user-scoped:
+
+1. **Start** (`POST /api/v1/interviews`) — optionally references an analysed resume;
+   `InterviewQuestionGenerator` prompts the `AiClient` (`QUESTION_GENERATION`) with the
+   candidate's skills, role, experience and difficulty, and persists an `InterviewSession`
+   with its `InterviewQuestion`s (status `IN_PROGRESS`).
+2. **Answer** (`POST /api/v1/interviews/questions/{questionId}/answers`) — stores the
+   `Answer`, then `AnswerEvaluator` calls the `AiClient` (`ANSWER_EVALUATION`) to produce a
+   0–10 score plus technical/communication/problem-solving sub-scores and
+   strengths/weaknesses/suggestions, persisted as an `AnswerEvaluation`. The evaluation is
+   returned immediately.
+3. **Complete** (`POST /api/v1/interviews/{id}/complete`) — averages the answer scores into
+   `interview_sessions.overall_score` (this feeds Phase 5 analytics).
+
+`referenceAnswer`/`keywords` are stored per question for grading but never exposed in the
+candidate-facing `QuestionResponse`. Question generation and evaluation reuse the same
+`AiClient` abstraction, so they run on the mock with no key and on Gemini when one is set.
+
 ## Phase roadmap
 
 | Phase | Scope | Status |
 |------|-------|--------|
 | 1 | Foundation, full DB design, **Auth + User (JWT, RBAC)**, Docker, Swagger, tests | ✅ done |
 | 2 | **Resume module** (PDF upload, text extraction, AI skill analysis) + AI provider abstraction | ✅ done |
-| 3 | Interview module (AI question generation, sessions) | next |
-| 4 | Answer evaluation (AI scoring, strengths/weaknesses) | planned |
-| 5 | Candidate analytics + topic performance | planned |
+| 3 | **Interview module** (AI question generation, sessions, answers) | ✅ done |
+| 4 | **Answer evaluation** (AI scoring 0–10, strengths/weaknesses/suggestions) | ✅ done |
+| 5 | Candidate analytics + topic performance | next |
 | 6 | Learning roadmap generator | planned |
 | 7 | Admin dashboard (reports, ranking) | planned |
 | 8 | React + Tailwind frontend | planned |

@@ -4,11 +4,13 @@ Production-grade platform that uses AI to run mock technical interviews, evaluat
 answers, and turn the results into candidate analytics and personalized learning
 roadmaps.
 
-> **Status — Phases 1–2 delivered:** project foundation, complete database design
+> **Status — Phases 1–4 delivered:** project foundation, complete database design
 > for all modules, a fully working **Authentication + User module**
-> (JWT, refresh tokens, RBAC, admin user management), and the **Resume module**
-> (PDF upload, PDFBox text extraction, AI skill analysis via Gemini or a built-in
-> mock). Includes Docker, Swagger, Redis caching, audit logging, global error
+> (JWT, refresh tokens, RBAC, admin user management), the **Resume module**
+> (PDF upload, PDFBox text extraction, AI skill analysis), and the **Interview +
+> Answer-Evaluation modules** (AI question generation by skill/role/difficulty, answer
+> submission, and AI scoring 0–10 with strengths/weaknesses/suggestions) — all via Gemini
+> or a built-in mock. Includes Docker, Swagger, Redis caching, audit logging, global error
 > handling, and unit + integration tests. See the [roadmap](#roadmap) for what's next.
 
 ## Tech stack
@@ -121,6 +123,9 @@ Admin only: `GET /api/v1/admin/users`, `GET|DELETE /api/v1/admin/users/{id}`,
 `PATCH /api/v1/admin/users/{id}/status`, `PUT /api/v1/admin/users/{id}/roles`
 Resume (auth): `POST /api/v1/resumes` (multipart `file`), `GET /api/v1/resumes`,
 `GET /api/v1/resumes/{id}`, `POST /api/v1/resumes/{id}/analyze`, `DELETE /api/v1/resumes/{id}`
+Interview (auth): `POST /api/v1/interviews`, `GET /api/v1/interviews`, `GET /api/v1/interviews/{id}`,
+`POST /api/v1/interviews/questions/{questionId}/answers`, `POST /api/v1/interviews/{id}/complete`,
+`POST /api/v1/interviews/{id}/abandon`, `DELETE /api/v1/interviews/{id}`
 
 Every response uses a uniform envelope: `{ success, message, data, timestamp }`;
 errors use `{ timestamp, status, error, message, path, fieldErrors }`.
@@ -170,8 +175,8 @@ switch to `ddl-auto=validate` and apply `database-schema.sql` via Flyway/Liquiba
 
 1. ✅ **Phase 1** — Foundation, DB design, Auth + User (JWT, RBAC), Docker, Swagger, tests
 2. ✅ **Phase 2** — Resume module: PDF upload, text extraction, AI skill analysis (Gemini + mock)
-3. Interview module — AI question generation by skill/experience/difficulty
-4. Answer evaluation — AI scoring 1–10 with strengths/weaknesses/suggestions
+3. ✅ **Phase 3** — Interview module: AI question generation by skill/experience/difficulty, sessions, answers
+4. ✅ **Phase 4** — Answer evaluation: AI scoring 0–10 with strengths/weaknesses/suggestions
 5. Candidate analytics — overall/technical/communication/problem-solving + topic charts
 6. Learning roadmap generator — weak-topic detection + resources + tracking
 7. Admin dashboard — reports, analytics, candidate ranking
